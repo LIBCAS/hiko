@@ -900,7 +900,11 @@ return [
     'transfer_copy_keyword_category_missing' => 'Zdrojové klíčové slovo nemá platnou kategorii a nelze je automaticky zkopírovat.',
 
     // Letter filters
-    'filter_apply' => 'Použít filtry',
+    'filter_apply' => 'Použít',
+    'filter_clear_fields' => 'Resetovat vše',
+    'filter_clear_fields_help' => 'Resetuje všechna pole filtrů',
+    'filter_reset_apply' => 'Odstranit vše',
+    'filter_reset_apply_help' => 'Odstraní všechny filtry',
     'filter_draft_help' => 'Změny se projeví až po použití filtrů.',
     'filter_date_matching' => 'Způsob porovnání období',
     'filter_overlap' => 'Překrývá vybrané období',

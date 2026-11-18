@@ -597,6 +597,23 @@ class LetterFilterServiceTest extends TestCase
             ->assertDispatched('letter-filters-applied');
     }
 
+    public function test_reset_and_apply_clears_applied_filters_and_invalid_draft_edits(): void
+    {
+        Livewire::withQueryParams(['filters' => ['match' => 'any', 'status' => 'publish']])->test(FiltersForm::class)
+            ->set('draft.author_count.value', -1)
+            ->call('search')
+            ->assertHasErrors('draft.author_count.value')
+            ->call('resetAndApplyFilters')
+            ->assertHasNoErrors()
+            ->assertSet('draft.match', 'all')
+            ->assertSet('draft.status', [])
+            ->assertSet('draft.author_count.value', '')
+            ->assertSet('filters', ['match' => 'all'])
+            ->assertDispatched('filterToggled', filters: ['match' => 'all'])
+            ->assertDispatched('filtersChanged', filters: ['match' => 'all'])
+            ->assertDispatched('letter-filters-applied');
+    }
+
     public function test_all_letter_text_fields_and_flags_are_filterable(): void
     {
         $textFields = [

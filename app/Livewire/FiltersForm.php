@@ -114,6 +114,12 @@ class FiltersForm extends Component
         $this->fillDraft(['match' => LetterFilterService::MATCH_ALL]);
     }
 
+    public function resetAndApplyFilters(): void
+    {
+        $this->resetFilters();
+        $this->search();
+    }
+
     public function removeFilter($key): void
     {
         $key = is_array($key) ? ($key['filterKey'] ?? null) : $key;

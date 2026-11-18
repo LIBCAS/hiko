@@ -898,7 +898,11 @@ return [
     'transfer_copy_keyword_category_missing' => 'The source Keyword has no valid KeywordCategory and cannot be copied automatically.',
 
     // Letter filters
-    'filter_apply' => 'Apply filters',
+    'filter_apply' => 'Apply',
+    'filter_clear_fields' => 'Clear all',
+    'filter_clear_fields_help' => 'Clear all filter fields',
+    'filter_reset_apply' => 'Remove all',
+    'filter_reset_apply_help' => 'Remove all filters',
     'filter_draft_help' => 'Changes take effect after you apply the filters.',
     'filter_date_matching' => 'Date interval matching',
     'filter_overlap' => 'Overlaps the selected period',

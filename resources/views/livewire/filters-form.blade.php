@@ -50,10 +50,17 @@
         </div>
     </div>
     <footer class="flex flex-wrap items-center justify-between flex-shrink-0 gap-3 px-4 py-3 border-t bg-gray-50 sm:px-6">
-        <button type="button" wire:click="resetFilters" class="px-4 py-2 text-sm text-red-700 border border-red-700 rounded-md hover:bg-red-50">{{ __('hiko.reset') }}</button>
+        <div class="flex flex-wrap gap-3">
+            <button type="button" wire:click="resetFilters" wire:loading.attr="disabled" wire:target="resetFilters,resetAndApplyFilters,search"
+                title="{{ __('hiko.filter_clear_fields_help') }}"
+                class="px-4 py-2 text-sm text-red-700 border border-red-700 rounded-md hover:bg-red-50">{{ __('hiko.filter_clear_fields') }}</button>
+            <button type="button" wire:click="resetAndApplyFilters" wire:loading.attr="disabled" wire:target="resetFilters,resetAndApplyFilters,search"
+                title="{{ __('hiko.filter_reset_apply_help') }}"
+                class="px-4 py-2 text-sm text-red-700 border border-red-700 rounded-md hover:bg-red-50">{{ __('hiko.filter_reset_apply') }}</button>
+        </div>
         <div class="flex gap-3">
             <button type="button" @click="open = false; $dispatch('cancel-letter-filters')" class="px-4 py-2 text-sm border border-gray-400 rounded-md hover:bg-gray-100">{{ __('hiko.cancel') }}</button>
-            <x-button-simple type="submit" wire:loading.attr="disabled" wire:target="search" class="px-4 py-2 !mt-0">
+            <x-button-simple type="submit" wire:loading.attr="disabled" wire:target="search,resetFilters,resetAndApplyFilters" class="px-4 py-2 !mt-0">
                 {{ __('hiko.filter_apply') }}
                 <span wire:loading wire:target="search" class="ml-2" aria-hidden="true">…</span>
             </x-button-simple>
