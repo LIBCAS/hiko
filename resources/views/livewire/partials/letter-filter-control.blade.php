@@ -8,7 +8,7 @@
             <option value="not_empty">{{ __('hiko.filter_not_empty') }}</option>
         </x-select>
         @if(($draft[$field]['operator'] ?? 'contains') === 'contains')
-            <x-input wire:model="draft.{{ $field }}.value" type="text" class="w-full text-sm" aria-label="{{ __('hiko.' . $label) }}: {{ __('hiko.filter_contains') }}" />
+            <x-input wire:model.live.debounce.300ms="draft.{{ $field }}.value" type="text" class="w-full text-sm" aria-label="{{ __('hiko.' . $label) }}: {{ __('hiko.filter_contains') }}" />
         @endif
     @elseif(in_array($type, ['part', 'count']))
         <div class="flex gap-2">
@@ -22,7 +22,7 @@
                 @endif
             </x-select>
             @if(($draft[$field]['operator'] ?? 'eq') !== 'empty')
-                <x-input wire:model="draft.{{ $field }}.value" type="number" min="{{ $type === 'count' ? 0 : 1 }}"
+                <x-input wire:model.live.debounce.300ms="draft.{{ $field }}.value" type="number" min="{{ $type === 'count' ? 0 : 1 }}"
                     class="w-1/2 text-sm" aria-label="{{ __('hiko.' . $label) }}" />
             @endif
         </div>
@@ -57,29 +57,29 @@
             <legend class="sr-only">{{ __('hiko.' . $label) }}</legend>
             @foreach(\App\Services\LetterFilterDefinitions::choices($field) as $value => $choice)
                 <label class="flex items-center gap-2">
-                    <input type="checkbox" wire:model="draft.{{ $field }}" value="{{ $value }}" class="text-primary border-gray-300 rounded focus:ring-primary" />
+                    <input type="checkbox" wire:model.live="draft.{{ $field }}" value="{{ $value }}" class="text-primary border-gray-300 rounded focus:ring-primary" />
                     <span>{{ $choice }}</span>
                 </label>
             @endforeach
         </fieldset>
     @elseif($type === 'boolean')
-        <x-select id="letter-filter-input-{{ $field }}" wire:model="draft.{{ $field }}" class="w-full text-sm">
+        <x-select id="letter-filter-input-{{ $field }}" wire:model.live="draft.{{ $field }}" class="w-full text-sm">
             <option value="">{{ __('hiko.filter_any') }}</option>
             <option value="1">{{ __('hiko.yes') }}</option>
             <option value="0">{{ __('hiko.no') }}</option>
         </x-select>
     @elseif($type === 'date_match')
-        <x-select id="letter-filter-input-{{ $field }}" wire:model="draft.{{ $field }}" class="w-full text-sm">
+        <x-select id="letter-filter-input-{{ $field }}" wire:model.live="draft.{{ $field }}" class="w-full text-sm">
             <option value="overlap">{{ __('hiko.filter_overlap') }}</option>
             <option value="within">{{ __('hiko.filter_within') }}</option>
         </x-select>
     @elseif($type === 'editor' && !auth()->user()?->can('manage-users'))
-        <x-select id="letter-filter-input-{{ $field }}" wire:model="draft.editor" class="w-full text-sm" aria-label="{{ __('hiko.only_my_records') }}">
+        <x-select id="letter-filter-input-{{ $field }}" wire:model.live="draft.editor" class="w-full text-sm" aria-label="{{ __('hiko.only_my_records') }}">
             <option value="">{{ __('hiko.filter_any') }}</option>
             <option value="{{ auth()->user()->name }}">{{ __('hiko.only_my_records') }}</option>
         </x-select>
     @else
-        <x-input id="letter-filter-input-{{ $field }}" wire:model="draft.{{ $field }}" type="{{ $type === 'date' ? 'date' : 'text' }}" class="w-full text-sm"
+        <x-input id="letter-filter-input-{{ $field }}" wire:model.live.debounce.300ms="draft.{{ $field }}" type="{{ $type === 'date' ? 'date' : 'text' }}" class="w-full text-sm"
             placeholder="{{ $type === 'id' ? __('hiko.letter_ids_placeholder') : '' }}" />
     @endif
     @if(\Illuminate\Support\Facades\Lang::has('hiko.filter_' . $field . '_help'))
