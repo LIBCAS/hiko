@@ -44,7 +44,7 @@ return [
                 ],
             ],
         ],
-    
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
@@ -56,12 +56,12 @@ return [
                     'private' => 0600,
                 ],
                 'dir' => [
-                    'public' => 0755,  
-                    'private' => 0755,  
+                    'public' => 0755,
+                    'private' => 0755,
                 ],
             ],
         ],
-    
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -72,8 +72,8 @@ return [
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ],
-    
-    ],    
+
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -87,7 +87,8 @@ return [
     */
 
     'links' => [
-        public_path('storage') => storage_path('app/public'),
+        // Uncomment this to expose tenant media through storage:link
+        // public_path('storage') => storage_path('app/public')
     ],
 
 ];

@@ -7,7 +7,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Symfony\Component\Process\Process;
 
 class CreateTenant extends Command
 {
@@ -108,21 +107,7 @@ class CreateTenant extends Command
                 File::makeDirectory(storage_path($tenantPrefix . '/logs'), 0755, false);
             }
 
-            // create tenant related public_path directories
-            if (!File::exists(public_path('storage'))) {
-                File::makeDirectory(public_path('storage'), 0755, false);
-            }
-
-            // create a symlink pointing from `public/storage/tenantPrefix` to `storage/tenantPrefix/app/public`
-            if (!File::exists(public_path('storage/' . $tenantPrefix))) {
-                $process = new Process(['ln', '-s', "../../storage/$tenantPrefix/app/public/", "./public/storage/$tenantPrefix"]);
-                $process->run();
-
-                if (!$process->isSuccessful()) {
-                    $this->error("Failed to create a symlink pointing from '/public/storage/$tenantPrefix' to '/storage/$tenantPrefix/app/public'");
-                }
-            }
-
+            // Letter media is served by authorized routes, without public symlinks.
             // Get the newly created tenant
             $tenant = Tenant::find($newTenantId);
 

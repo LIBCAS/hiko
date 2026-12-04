@@ -15,6 +15,8 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
 
     protected $casts = [
         'abilities' => 'array',
+        'last_used_at' => 'datetime',
+        'expires_at' => 'datetime',
     ];
 
     protected $table;

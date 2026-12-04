@@ -3,40 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\Letter;
-use Illuminate\Support\Facades\Log;
+use App\Services\LetterMediaAccess;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ImageController extends Controller
 {
-    public function __invoke(Letter $letter, $imageId)
+    public function __invoke(Request $request, Letter $letter, string $imageId, LetterMediaAccess $access): BinaryFileResponse
     {
-        $image = $letter->getMedia()
-            ->where('id', $imageId)
-            ->first();
-
-        if (!$image) {
-            Log::error('❌ Image Not Found', ['image_id' => $imageId]);
-            abort(404);
+        $image = $letter->media()->findOrFail($imageId);
+        $conversion = !$request->has('size') || $request->query('size') === 'thumb'
+            ? 'thumb'
+            : (config('hiko.show_watermark') ? 'watermark' : '');
+        if ($conversion && !$image->hasGeneratedConversion($conversion)) {
+            $conversion = '';
         }
 
-        if ($image->getCustomProperty('status') !== 'publish') {
-            Log::error('❌ Image Not Published', ['image_id' => $imageId]);
-            abort(404);
-        }
-
-        // Debugging: Log the paths to understand what's being returned
-        Log::info('Original Image Path: ' . $image->getPath());
-        Log::info('Thumbnail Path: ' . $image->getPath('thumb'));
-        Log::info('Watermark Path: ' . $image->getPath('watermark'));
-
-        if (!request()->has('size') || request()->query('size') === 'thumb') {
-            Log::info('📸 Serving Thumbnail', ['path' => $image->getPath('thumb')]);
-            return response()->file($image->getPath('thumb'));
-        }
-
-        Log::info('📸 Serving Full Image', ['path' => $image->getPath()]);
-
-        return config('hiko.show_watermark')
-            ? response()->file($image->getPath('watermark'))
-            : response()->file($image->getPath());
+        return $access->serve($request, $image, $conversion);
     }
 }

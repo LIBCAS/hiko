@@ -181,7 +181,7 @@ class LetterController extends Controller
     #[OA\Get(
         path: "/letter/{id}",
         summary: "Get letter by ID",
-        description: "Returns letter details including attached media. Admin and developer users receive published and private media; other users receive only published media.",
+        description: "Returns letter details including attached media. Admin and developer users receive published and private media; other users receive only published media. Media URLs check access on every download: anonymous access requires a published letter and published media; private downloads require a tenant admin/developer bearer token.",
         tags: ["Letters"],
         security: [["bearerAuth" => []]],
         parameters: [

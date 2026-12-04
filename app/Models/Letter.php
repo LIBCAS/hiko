@@ -77,9 +77,9 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: "order_column", type: "integer", nullable: true),
         new OA\Property(property: "status", type: "string", nullable: true, enum: ["publish", "private"]),
         new OA\Property(property: "description", type: "string", nullable: true),
-        new OA\Property(property: "url", type: "string", format: "uri"),
-        new OA\Property(property: "full_url", type: "string", format: "uri"),
-        new OA\Property(property: "thumb_url", type: "string", format: "uri"),
+        new OA\Property(property: "url", type: "string", format: "uri", description: "Authorized media download. Anonymous access requires published media and letter; otherwise send a tenant admin/developer bearer token. Returns 404 when access is denied."),
+        new OA\Property(property: "full_url", type: "string", format: "uri", description: "Authorized media download. Anonymous access requires published media and letter; otherwise send a tenant admin/developer bearer token. Returns 404 when access is denied."),
+        new OA\Property(property: "thumb_url", type: "string", format: "uri", description: "Authorized media download. Anonymous access requires published media and letter; otherwise send a tenant admin/developer bearer token. Returns 404 when access is denied."),
     ]
 )]
 #[OA\Schema(

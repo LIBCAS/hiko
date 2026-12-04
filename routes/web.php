@@ -1,9 +1,11 @@
 <?php
 
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\LetterMediaController;
 use App\Http\Controllers\MergeController;
 use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\GlobalIdentityController;
@@ -61,6 +63,7 @@ use App\Http\Controllers\ReligionSearchController;
 use App\Http\Controllers\PageLockController;
 use App\Http\Controllers\InterTenantLetterTransferController;
 use App\Http\Controllers\DataController;
+use App\Http\Middleware\PrivateMediaResponse;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -72,7 +75,7 @@ use App\Http\Controllers\DataController;
 |
 */
 
-Route::middleware([InitializeTenancyByDomain::class],'web')->group(function () {
+Route::middleware([InitializeTenancyByDomain::class, 'web'])->group(function () {
     Route::get('/', function () {
         return redirect()->route('letters');
     });
@@ -833,17 +836,28 @@ Route::middleware([InitializeTenancyByDomain::class],'web')->group(function () {
         //     ->middleware(['auth', 'can:debug']);
     });
 
+    Route::get('/storage/{tenantPrefix}/{path}', [LetterMediaController::class, 'show'])
+        ->where('path', '.*')
+        ->name('letter-media')
+        ->middleware(PrivateMediaResponse::class);
+
+    Route::get('/tenancy/assets/{path}', [LetterMediaController::class, 'asset'])
+        ->where('path', '.*')
+        ->name('stancl.tenancy.asset')
+        ->middleware(PrivateMediaResponse::class);
+
     Route::get('/tenant-storage/{path}', [TenantStorageController::class, 'show'])
         ->where('path', '.*')
         ->name('tenant.storage')
-        ->middleware(['auth']);
+        ->middleware([PrivateMediaResponse::class, 'auth']);
 
     Route::get('edit/{letter:uuid}', EditLinkController::class)
         ->name('edit-link')
         ->middleware(['auth']);
 
     Route::get('image/{letter:uuid}/{imageId}', ImageController::class)
-        ->name('image');
+        ->name('image')
+        ->middleware(PrivateMediaResponse::class);
 
     Route::get('account', AccountController::class)
         ->name('account')
@@ -880,12 +894,15 @@ Route::middleware([InitializeTenancyByDomain::class],'web')->group(function () {
                 abort(403);
             }
 
-            if (!Storage::disk('local')->exists($path)) {
+            /** @var FilesystemAdapter $disk */
+            $disk = Storage::disk('local');
+
+            if (!$disk->exists($path)) {
                 abort(404);
             }
 
-            $file = Storage::disk('local')->get($path);
-            $type = Storage::disk('local')->mimeType($path);
+            $file = $disk->get($path);
+            $type = $disk->mimeType($path);
 
             return response($file, 200)->header('Content-Type', $type);
         })->name('serve-local-file')->where('path', '.*');

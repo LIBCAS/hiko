@@ -3,9 +3,8 @@
 namespace App\Models;
 
 use Spatie\MediaLibrary\MediaCollections\Models\Media as BaseMedia;
-use Spatie\MediaLibrary\UrlGenerator\LocalUrlGenerator;
-use Stancl\Tenancy\Facades\Tenancy;
-use Illuminate\Support\Str;
+use Spatie\MediaLibrary\Conversions\Conversion;
+use Spatie\MediaLibrary\Support\PathGenerator\PathGeneratorFactory;
 
 class TenantMedia extends BaseMedia
 {
@@ -96,18 +95,33 @@ class TenantMedia extends BaseMedia
             ->max('order_column') ?? 0;
     }
 
+    /**
+     * Build the original or conversion path relative to its storage disk
+     * Bypass conversion registration so existing watermarks can still be located when the logo file is missing and Letter no longer registers that conversion
+     */
+    public function getLetterMediaPath(string $conversionName = ''): string
+    {
+        if ($conversionName === '') {
+            return $this->getPathRelativeToRoot();
+        }
+
+        $pathGenerator = PathGeneratorFactory::create($this);
+        $conversion = Conversion::create($conversionName)->keepOriginalImageFormat();
+
+        return $pathGenerator->getPathForConversions($this) . $conversion->getConversionFile($this);
+    }
+
     public function getUrl(string $conversionName = ''): string
     {
         if (function_exists('tenancy') && tenancy()->initialized) {
             $tenantPrefix = tenancy()->tenant->table_prefix;
 
-            // Check if a conversion exists and return its URL
-            if ($conversionName && isset($this->generated_conversions[$conversionName]) && $this->generated_conversions[$conversionName] === true) {
-                return asset("storage/{$tenantPrefix}/{$this->id}/conversions/{$this->uuid}-{$conversionName}.{$this->extension}");
+            if ($conversionName && !$this->hasGeneratedConversion($conversionName)) {
+                $conversionName = '';
             }
+            $path = implode('/', array_map('rawurlencode', explode('/', $this->getLetterMediaPath($conversionName))));
 
-            // Fallback to original image
-            return asset("storage/{$tenantPrefix}/{$this->id}/{$this->file_name}");
+            return asset("storage/{$tenantPrefix}/{$path}");
         }
 
         return parent::getUrl($conversionName);

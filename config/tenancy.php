@@ -20,7 +20,7 @@ return [
         Stancl\Tenancy\Bootstrappers\CacheTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\FilesystemTenancyBootstrapper::class,
         Stancl\Tenancy\Bootstrappers\QueueTenancyBootstrapper::class,
-        //Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class, 
+        //Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
         App\Tenancy\ConfigFilesystemTenancyBootstrapper::class,
         App\Tenancy\ConfigTenancyBootstrapper::class,
     ],
@@ -32,7 +32,7 @@ return [
 
         'prefix' => '', // This prefix can be used globally instead of separate tenant DBs
         'suffix' => '',
-        
+
         /**
          * TenantDatabaseManagers are classes that handle the creation & deletion of tenant databases.
          */
@@ -157,7 +157,7 @@ return [
      * enabled. But it may be useful to disable them if you use external
      * storage (e.g. S3 / Dropbox) or have a custom asset controller.
      */
-    'routes' => true,
+    'routes' => false,  // In our case, we let the app register an authorized replacement for tenant assets
 
     /**
      * Parameters used by the tenants:migrate command.

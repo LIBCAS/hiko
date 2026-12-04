@@ -57,6 +57,48 @@ class LiveCreateEndpointsCurlTest extends TestCase
         $this->printCurlCommands = filter_var((string) (getenv('API_V2_PRINT_CURL_COMMANDS') ?: '1'), FILTER_VALIDATE_BOOL);
     }
 
+    public function test_private_media_download_requires_authentication_with_live_curl(): void
+    {
+        $path = (string) getenv('API_V2_PRIVATE_MEDIA_PATH');
+        if ($path === '') {
+            $this->markTestSkipped('Set API_V2_PRIVATE_MEDIA_PATH to a synthetic private scan URL path to check downloads.');
+        }
+        $this->assertStringStartsWith('/storage/', $path);
+        $origin = parse_url($this->baseUrl);
+        $url = $origin['scheme'] . '://' . $origin['host']
+            . (isset($origin['port']) ? ':' . $origin['port'] : '') . $path;
+
+        foreach ([false => 404, true => 200] as $authenticated => $expected) {
+            $headers = ['Accept: application/json'];
+            if ($authenticated) {
+                $headers[] = 'Authorization: Bearer ' . $this->token;
+            }
+            $cacheControl = '';
+            $ch = curl_init($url);
+            curl_setopt_array($ch, [
+                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_TIMEOUT => 30,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_SSL_VERIFYPEER => !$this->insecureTls,
+                CURLOPT_SSL_VERIFYHOST => $this->insecureTls ? 0 : 2,
+                CURLOPT_WRITEFUNCTION => static fn ($handle, $data) => strlen($data),
+                CURLOPT_HEADERFUNCTION => static function ($handle, $header) use (&$cacheControl) {
+                    if (stripos($header, 'Cache-Control:') === 0) {
+                        $cacheControl = trim(substr($header, strlen('Cache-Control:')));
+                    }
+                    return strlen($header);
+                },
+            ]);
+            $result = curl_exec($ch);
+            $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            $error = curl_error($ch);
+            curl_close($ch);
+            $this->assertNotFalse($result, $error);
+            $this->assertSame($expected, $status);
+            $this->assertStringContainsString('no-store', $cacheControl);
+        }
+    }
+
     public function test_can_create_all_v2_entities_in_dependency_order_with_live_curl(): void
     {
         $tag = 'api-v2-live-' . date('YmdHis') . '-' . substr(bin2hex(random_bytes(4)), 0, 8);
