@@ -6,4 +6,4 @@ Vývoj HIKO byl v letech 2020 - 2022 podpořen z programu NAKI Ministerstva kult
 
 Na vývoji spolupracovaly Knihovna AV ČR, v. v. i., Masarykův ústav a Archiv AV ČR, v. v. i. a Památník národního písemnictví.
 
-Na vývoj softwaru HIKO navázal projekt Network of Letters (NETLET) - korespondence intelektuálních elit  v přelomových dobách českých dějin z digitální perspektivy, který pokračuje ve vývoji nového softwaru pod názvem NETLET HIKO. https://github.com/LIBCAS/NETLET-HIKO
+Na vývoj softwaru HIKO navázal projekt "Network of Letters (NETLET) - korespondence intelektuálních elit  v přelomových dobách českých dějin z digitální perspektivy", který pokračuje ve vývoji nového softwaru pod názvem NETLET HIKO. https://github.com/LIBCAS/NETLET-HIKO
